@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; script-src 'self' app: 'unsafe-inline'; style-src 'self' app: 'unsafe-inline'; img-src 'self' app: data: blob:; worker-src 'self' app: blob:">
+  <title>Ponto EA · Esthetic Aligner</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <aside>
+    <div class="brand"><b>Ponto EA</b><span>Esthetic Aligner</span></div>
+    <button class="nav" data-page="inicio">Início</button>
+    <button class="nav" data-page="importar">Importar ponto</button>
+    <button class="nav" data-page="espelho">Espelho de ponto</button>
+    <button class="nav" data-page="conferir">Dias para conferir <span class="count" id="countConferir" hidden></span></button>
+    <button class="nav" data-page="produtividade">Produtividade</button>
+    <button class="nav" data-page="fechamento">Fechamento do mês</button>
+    <button class="nav" data-page="holerites">Holerites</button>
+    <button class="nav" data-page="funcionarios">Funcionários</button>
+    <button class="nav" data-page="config">Configurações</button>
+    <div class="foot">Os dados ficam só neste computador.<br>A folha oficial continua na contabilidade.</div>
+  </aside>
+  <main id="main"></main>
+  <input type="file" id="filePicker" hidden>
+
+  <script src="vendor/jszip.min.js"></script>
+  <script src="vendor/pdf-lib.min.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/xlsx.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/importers.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/holerites.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

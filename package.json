@@ -1,0 +1,46 @@
+{
+  "name": "ponto-ea",
+  "productName": "Ponto EA",
+  "version": "0.1.0",
+  "description": "Controle de ponto, fechamento do mês e holerites da Esthetic Aligner",
+  "main": "main.js",
+  "author": "Esthetic Aligner",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "br.com.estheticaligner.ponto",
+    "productName": "Ponto EA",
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Ponto-EA-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Ponto EA"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}
