@@ -173,14 +173,16 @@
     if (r) {
       html += `<div class="notice ${r.avisos && r.avisos.length ? 'warn' : 'ok'}"><b>${U.esc(r.titulo)}</b><ul>${r.itens.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
     }
-    html += `<div class="grid g2">
+    const temCadastro = D.funcionarios.length > 0;
+    html += `<div class="grid ${temCadastro ? '' : 'g2'}">
       <div class="card"><h3>Ponto do relógio</h3>
         <p>Excel no formato de hoje (DATA, NOME, ENTRADA 1, SAÍDA 1...) ou arquivo AFD do relógio. Importar o mesmo período de novo atualiza as batidas, e os ajustes manuais continuam valendo.</p>
         <div class="row" style="margin-top:14px"><button class="primary" data-act="importPonto">Escolher arquivo</button></div></div>
-      <div class="card"><h3>Planilha de fechamento atual</h3>
-        <p>Lê as abas SALÁRIOS (salários e prêmios), PONTO (jornada de cada um) e OPERADORES - PRÊMIO (produtividade). Use uma vez para montar o cadastro.</p>
-        <div class="row" style="margin-top:14px"><button data-act="importPlanilha">Escolher planilha</button></div></div>
-    </div>`;
+      ${temCadastro ? '' : `<div class="card"><h3>Planilha de fechamento atual</h3>
+        <p>Lê as abas SALÁRIOS (salários e prêmios), PONTO (jornada de cada um) e OPERADORES - PRÊMIO (produtividade). Só é preciso uma vez, para montar o cadastro.</p>
+        <div class="row" style="margin-top:14px"><button data-act="importPlanilha">Escolher planilha</button></div></div>`}
+    </div>
+    ${temCadastro ? '<p class="muted" style="margin-top:12px">O cadastro já está montado. Mudanças de salário, prêmio ou jornada são feitas em Funcionários. Se precisar, dá para importar a planilha de fechamento de novo em Configurações.</p>' : ''}`;
     html += `<h2>Histórico</h2>`;
     if (!D.importacoes.length) html += `<div class="card empty"><b>Nenhuma importação ainda</b>Os arquivos importados aparecem aqui.</div>`;
     else {
@@ -353,11 +355,11 @@
     const duCalc = C.diasUteis(D, comp);
     const cfg = D.config.produtividade;
     const [ano, mm] = comp.split('-');
-    let html = `<h1>Produtividade</h1><p class="sub">Prêmios de ${U.MESES[Number(mm) - 1]} de ${ano}. Os casos e etapas vêm do painel de Produtividade: digite aqui ou importe da planilha de fechamento.</p>`;
+    let html = `<h1>Produtividade</h1><p class="sub">Prêmios de ${U.MESES[Number(mm) - 1]} de ${ano}. Digite os casos e as etapas do mês ou importe da planilha de fechamento.</p>`;
     html += `<div class="row noprint" style="margin-bottom:16px">
       <label class="f">Mês de competência<input type="month" data-chg="per" data-k="comp" value="${comp}"></label>
       <label class="f">Dias úteis no mês<input type="number" class="num" data-chg="prodMes" data-k="_diasUteis" value="${mes._diasUteis || ''}" placeholder="${duCalc}"></label>
-      <span class="spacer"></span><button style="margin-top:18px" data-act="importProd">Importar da planilha</button></div>`;
+      <span class="spacer"></span><button style="margin-top:18px" data-act="importProd">Importar da planilha de fechamento</button></div>`;
     const inp = (fid, k, v, w) => `<input type="number" class="num" ${w ? `style="width:${w}px"` : ''} data-chg="prod" data-f="${fid}" data-k="${k}" value="${v === undefined || v === null ? '' : v}">`;
     const ops = funcs().filter(f => f.produtividade === 'operador');
     const preps = funcs().filter(f => f.produtividade === 'preparador');
@@ -646,7 +648,10 @@
       <div class="card"><h3>Dados e cópia de segurança</h3>
         <p>Tudo fica guardado neste computador${window.desktop ? ', e o app faz uma cópia de segurança por dia' : ''}.</p>
         <p id="pathInfo" class="mono" style="font-size:12px"></p>
-        <div class="row" style="margin-top:10px"><button data-act="backup">Salvar cópia dos dados</button><button data-act="restore">Restaurar cópia</button></div></div>
+        <div class="row" style="margin-top:10px"><button data-act="backup">Salvar cópia dos dados</button><button data-act="restore">Restaurar cópia</button></div>
+        <h3 style="margin-top:16px">Planilha de fechamento</h3>
+        <p>Importa de novo salários, jornadas e produtividade da planilha antiga. Os dados que já estão no app são atualizados pelos da planilha.</p>
+        <div class="row" style="margin-top:10px"><button data-act="importPlanilha">Importar planilha de novo</button></div></div>
     </div>`;
   };
 
