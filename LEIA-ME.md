@@ -54,6 +54,12 @@ Se o Windows avisar "editor desconhecido", clique em **Mais informações** e de
 
   Os valores podem ser mudados em Configurações.
 
+## Produtividade direto do painel
+
+Em **Produtividade**, escolha o período e clique em **Buscar do painel**. O app busca no painel de Produtividade os casos dos operadores e as etapas dos preparadores, e preenche as tabelas do mês. Depois, dá para corrigir qualquer número à mão. Os lançamentos repetidos que o painel encontra aparecem marcados ao lado do nome.
+
+O endereço do painel e a chave de acesso ficam em **Configurações → Produtividade**. Se o nome de alguém no painel for muito diferente do cadastro, preencha **Nome no painel de Produtividade** no cadastro do funcionário.
+
 ## Importação automática
 
 Em **Configurações → Importação automática**, escolha a pasta onde o programa do relógio salva o arquivo. O app confere essa pasta a cada X minutos e importa sozinho cada arquivo novo (.xlsx, .txt ou .afd).

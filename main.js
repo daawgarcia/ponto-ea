@@ -163,6 +163,34 @@ ipcMain.handle('watch:set', (_e, cfg) => {
 
 ipcMain.handle('watch:scanNow', () => { scanFolder(); return true; });
 
+// ---------- Painel de Produtividade ----------
+// A busca é feita aqui (e não na janela) para não esbarrar em bloqueio de navegador.
+ipcMain.handle('prod:buscar', async (_e, { url, token, de, ate }) => {
+  const base = String(url || '').replace(/\/+$/, '');
+  if (!/^https:\/\//.test(base)) return { ok: false, msg: 'Endereço do painel inválido. Ele precisa começar com https://' };
+  const headers = { Accept: 'application/json' };
+  if (token) headers['x-vercel-protection-bypass'] = token;
+  const q = `from=${encodeURIComponent(de)}&to=${encodeURIComponent(ate)}&refresh=1`;
+  try {
+    const get = async (path) => {
+      const r = await fetch(`${base}${path}?${q}`, { headers, redirect: 'manual' });
+      if (r.status === 401 || r.status === 403 || (r.status >= 300 && r.status < 400)) {
+        throw new Error('O painel pediu login. Confira a chave de acesso em Configurações.');
+      }
+      const txt = await r.text();
+      let json;
+      try { json = JSON.parse(txt); } catch (e) { throw new Error('O painel não respondeu com dados. Confira o endereço em Configurações.'); }
+      if (!r.ok) throw new Error(json.error || `O painel respondeu com erro ${r.status}.`);
+      return json;
+    };
+    const [operadores, movimentadores] = await Promise.all([get('/api/reports/operators'), get('/api/reports/movers')]);
+    return { ok: true, operadores, movimentadores };
+  } catch (err) {
+    const msg = /fetch failed|ENOTFOUND|ECONN|ETIMEDOUT/i.test(String(err.message)) ? 'Sem conexão com o painel. Confira a internet deste computador.' : err.message;
+    return { ok: false, msg };
+  }
+});
+
 // ---------- Relógio na rede ----------
 // Enquanto o modelo do relógio não é definido, só testamos se ele responde na rede.
 ipcMain.handle('relogio:testar', (_e, { ip, porta }) => new Promise((resolve) => {

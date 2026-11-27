@@ -356,21 +356,33 @@
     const cfg = D.config.produtividade;
     const [ano, mm] = comp.split('-');
     let html = `<h1>Produtividade</h1><p class="sub">Prêmios de ${U.MESES[Number(mm) - 1]} de ${ano}. Digite os casos e as etapas do mês ou importe da planilha de fechamento.</p>`;
-    html += `<div class="row noprint" style="margin-bottom:16px">
+    const fim = new Date(Date.UTC(Number(ano), Number(mm), 0)).toISOString().slice(0, 10);
+    const pdDe = S.painelDe && S.painelDe.slice(0, 7) === comp ? S.painelDe : `${comp}-01`;
+    const pdAte = S.painelAte && S.painelAte.slice(0, 7) === comp ? S.painelAte : fim;
+    html += `<div class="row noprint" style="margin-bottom:12px">
       <label class="f">Mês de competência<input type="month" data-chg="per" data-k="comp" value="${comp}"></label>
       <label class="f">Dias úteis no mês<input type="number" class="num" data-chg="prodMes" data-k="_diasUteis" value="${mes._diasUteis || ''}" placeholder="${duCalc}"></label>
-      <span class="spacer"></span><button style="margin-top:18px" data-act="importProd">Importar da planilha de fechamento</button></div>`;
+      <span class="spacer"></span><button class="link" style="margin-top:18px" data-act="importProd">Importar da planilha de fechamento</button></div>
+      <div class="card noprint" style="margin-bottom:8px"><h3>Painel de Produtividade</h3>
+        <div class="row" style="margin-top:8px">
+          <label class="f">De<input type="date" id="pdDe" value="${pdDe}"></label>
+          <label class="f">Até<input type="date" id="pdAte" value="${pdAte}"></label>
+          <button class="primary" style="margin-top:18px" data-act="buscarPainel">Buscar do painel</button>
+          <span class="muted" style="margin-top:18px">${mes._painel ? `Última busca: ${U.br(mes._painel.de)} a ${U.br(mes._painel.ate)}, em ${new Date(mes._painel.quando).toLocaleString('pt-BR')}. Depois da busca, dá para corrigir qualquer número à mão.` : 'Busca casos e etapas do período e preenche as tabelas abaixo. Precisa de internet só nessa hora.'}</span>
+        </div></div>`;
+    const repetidos = (mes._painel && mes._painel.repetidos) || {};
+    const repTag = fid => repetidos[fid] && repetidos[fid].length ? ` <span class="tag warn" title="${U.esc(repetidos[fid].join('\n'))}">${repetidos[fid].length} repetido(s) no painel</span>` : '';
     const inp = (fid, k, v, w) => `<input type="number" class="num" ${w ? `style="width:${w}px"` : ''} data-chg="prod" data-f="${fid}" data-k="${k}" value="${v === undefined || v === null ? '' : v}">`;
     const ops = funcs().filter(f => f.produtividade === 'operador');
     const preps = funcs().filter(f => f.produtividade === 'preparador');
     html += `<h2>Operadores <span class="muted" style="font-weight:400">· ${U.money(cfg.valorCaso)} por caso acima da meta de ${cfg.casosPorDia} casos por dia útil</span></h2>`;
     if (!ops.length) html += `<p class="muted">Nenhum operador. Marque em Funcionários.</p>`;
     else html += `<div class="tablewrap"><table><tr><th>Funcionário</th><th class="n">Casos</th><th class="n">Dias fora da meta</th><th class="n">Meta</th><th class="n">Prêmio</th></tr>
-      ${ops.map(f => { const r = C.produtividade(D, f, comp); const m = mes[f.id] || {}; return `<tr><td>${U.esc(f.nome)}</td><td class="n">${inp(f.id, 'casos', m.casos)}</td><td class="n">${inp(f.id, 'descontoDias', m.descontoDias)}</td><td class="n">${r.meta}</td><td class="n"><b>${U.money(r.valor)}</b></td></tr>`; }).join('')}</table></div>`;
+      ${ops.map(f => { const r = C.produtividade(D, f, comp); const m = mes[f.id] || {}; return `<tr><td>${U.esc(f.nome)}${repTag(f.id)}</td><td class="n">${inp(f.id, 'casos', m.casos)}</td><td class="n">${inp(f.id, 'descontoDias', m.descontoDias)}</td><td class="n">${r.meta}</td><td class="n"><b>${U.money(r.valor)}</b></td></tr>`; }).join('')}</table></div>`;
     html += `<h2>Preparadores <span class="muted" style="font-weight:400">· ${U.money(cfg.valorEtapa)} por etapa e ${U.money(cfg.valorAirMio)} por EA AIR ou EA MIO</span></h2>`;
     if (!preps.length) html += `<p class="muted">Nenhum preparador. Marque em Funcionários.</p>`;
     else html += `<div class="tablewrap"><table><tr><th>Funcionário</th><th class="n">Preparo</th><th class="n">Liberação</th><th class="n">Alteração</th><th class="n">Scanner</th><th class="n">EA AIR</th><th class="n">EA MIO</th><th class="n">Prêmio</th></tr>
-      ${preps.map(f => { const r = C.produtividade(D, f, comp); const m = mes[f.id] || {}; return `<tr><td>${U.esc(f.nome)}</td>${['preparo', 'liberacao', 'alteracao', 'scanner', 'air', 'mio'].map(k => `<td class="n">${inp(f.id, k, m[k], 76)}</td>`).join('')}<td class="n"><b>${U.money(r.valor)}</b></td></tr>`; }).join('')}</table></div>`;
+      ${preps.map(f => { const r = C.produtividade(D, f, comp); const m = mes[f.id] || {}; return `<tr><td>${U.esc(f.nome)}${repTag(f.id)}</td>${['preparo', 'liberacao', 'alteracao', 'scanner', 'air', 'mio'].map(k => `<td class="n">${inp(f.id, k, m[k], 76)}</td>`).join('')}<td class="n"><b>${U.money(r.valor)}</b></td></tr>`; }).join('')}</table></div>`;
     const outros = funcs().filter(f => f.produtividade !== 'nenhuma' || f.premioFixo || f.premioCondicional || (mes[f.id] && (mes[f.id].fixo || mes[f.id].extra)));
     html += `<h2>Prêmios do mês</h2><p class="muted" style="margin-top:-4px">O prêmio fixo vem do cadastro; mude aqui só para este mês. O adicional só entra se estiver marcado.</p>
       <div class="tablewrap"><table><tr><th>Funcionário</th><th class="n">Produtividade</th><th class="n">Prêmio fixo</th><th>Adicional</th><th class="n">Outros</th><th class="n">Total de prêmios</th></tr>
@@ -559,6 +571,8 @@
         <label class="f">Prêmio fixo mensal (R$)<input type="number" step="0.01" id="fFixo" value="${f.premioFixo || ''}"></label>
         <label class="f">Adicional condicional (R$)<input type="number" step="0.01" id="fCond" value="${f.premioCondicional || ''}"></label>
         <label class="f">Regra do adicional<input id="fCondR" value="${U.esc(f.premioCondicionalRegra || '')}" placeholder="Ex.: sem faltas no mês"></label>
+        <label class="f">Nome no painel de Produtividade<input id="fPainel" value="${U.esc(f.nomePainel || '')}" placeholder="Só se for diferente do nome"></label>
+        <span></span>
         <label class="f" style="grid-column:span 2">Outros nomes no relógio (separe por ponto e vírgula)<input id="fApel" value="${U.esc((f.apelidos || []).join('; '))}"></label>
         <label class="f" style="grid-column:span 2">Observações<input id="fObs" value="${U.esc(f.obs || '')}"></label>
       </div>
@@ -590,7 +604,7 @@
           produtividade: m.querySelector('#fProd').value, premioFixo: Number(m.querySelector('#fFixo').value) || 0,
           premioCondicional: Number(m.querySelector('#fCond').value) || 0, premioCondicionalRegra: m.querySelector('#fCondR').value.trim(),
           apelidos: m.querySelector('#fApel').value.split(';').map(s => s.trim()).filter(Boolean),
-          obs: m.querySelector('#fObs').value.trim(),
+          obs: m.querySelector('#fObs').value.trim(), nomePainel: m.querySelector('#fPainel').value.trim(),
           jornada: m.querySelector('#fJp').checked ? jor : null
         });
         if (novo) D.funcionarios.push(f);
@@ -622,6 +636,11 @@
           <label class="f">Valor por caso acima da meta (R$)<input type="number" step="0.01" class="num" data-chg="cfgProd" data-k="valorCaso" value="${pr.valorCaso}"></label>
           <label class="f">Valor por etapa (R$)<input type="number" step="0.01" class="num" data-chg="cfgProd" data-k="valorEtapa" value="${pr.valorEtapa}"></label>
           <label class="f">Valor por EA AIR ou EA MIO (R$)<input type="number" step="0.01" class="num" data-chg="cfgProd" data-k="valorAirMio" value="${pr.valorAirMio}"></label>
+        </div>
+        <h3 style="margin-top:16px">Painel de Produtividade</h3>
+        <div class="grid g2" style="margin-top:8px">
+          <label class="f">Endereço do painel<input data-chg="cfgPainel" data-k="painelUrl" value="${U.esc(pr.painelUrl || '')}"></label>
+          <label class="f">Chave de acesso<input type="password" data-chg="cfgPainel" data-k="painelChave" value="${U.esc(pr.painelChave || '')}" placeholder="Fornecida pela Vercel"></label>
         </div></div>
       <div class="card"><h3>Importação automática do ponto</h3>
         <p>O programa do relógio salva o arquivo numa pasta. O app olha essa pasta e importa sozinho cada arquivo novo.</p>
@@ -686,6 +705,24 @@
         save(); render(); toast(`${rep.produtividade} lançamento(s) de produtividade importados.`);
         rep.avisos.forEach(a => toast(a, true));
       } catch (e) { toast(e.message, true); }
+    },
+    buscarPainel: async () => {
+      const de = $('#pdDe').value, ate = $('#pdAte').value;
+      if (!de || !ate || de > ate) { toast('Confira as datas da busca.', true); return; }
+      S.painelDe = de; S.painelAte = ate;
+      if (!window.desktop) { toast('A busca no painel funciona no app instalado.', true); return; }
+      const comp = periodo().comp;
+      const mes = D.produtividade[comp] || {};
+      const temNumeros = Object.keys(mes).some(k => !k.startsWith('_') && ['casos', 'preparo', 'liberacao', 'alteracao', 'scanner', 'air', 'mio'].some(c => mes[k][c] !== undefined && mes[k][c] !== ''));
+      if (temNumeros && !(await confirmar('Buscar do painel', 'Os casos e etapas deste mês serão substituídos pelos números do painel. Prêmio fixo, adicional e "outros" não mudam. Continuar?', 'Buscar'))) return;
+      const cfg = D.config.produtividade;
+      toast('Buscando no painel...');
+      const res = await window.desktop.buscarProdutividade({ url: cfg.painelUrl, token: cfg.painelChave, de, ate });
+      if (!res.ok) { toast(res.msg, true); return; }
+      const rep = I.aplicarPainel(D, comp, res, de, ate);
+      save(); render();
+      toast(`Números do painel aplicados para ${rep.atualizados.length} funcionário(s).`);
+      if (rep.semCadastro.length) toast(`No painel, mas sem cadastro aqui: ${rep.semCadastro.join(', ')}. Preencha o "Nome no painel" em Funcionários.`, true);
     },
     ajustar: d => modalAjuste(d.f, d.d),
     ocorrencia: d => modalOcorrencia(d.f, d.d),
@@ -781,6 +818,7 @@
     holPadrao: el => { D.config.holerites.padrao = el.value || '{ANO}-{MES} - {NOME}.pdf'; save(); },
     cfg: el => { D.config[el.dataset.k] = Number(el.value) || 0; save(); render(); },
     cfgProd: el => { D.config.produtividade[el.dataset.k] = Number(el.value) || 0; save(); },
+    cfgPainel: el => { D.config.produtividade[el.dataset.k] = el.value.trim(); save(); },
     jp: el => {
       const w = el.dataset.w, jp = D.config.jornadaPadrao;
       const e = $(`[data-chg=jp][data-w="${w}"][data-k=e]`).value.trim();

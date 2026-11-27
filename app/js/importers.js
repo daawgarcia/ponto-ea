@@ -306,5 +306,61 @@
     return report;
   }
 
-  EA.importers = { findEmployee, ensureEmployee, nameScore, newEmployee, importPontoExcel, importAFD, importArquivoPonto, importPlanilhaAtual, ocorrenciaFromText };
+  // ---------- Painel de Produtividade ----------
+  function funcDoPainel(data, nomePainel) {
+    const n = U.normName(nomePainel);
+    const lista = data.funcionarios.filter(f => f.situacao !== 'desligado');
+    const porCampo = lista.find(f => f.nomePainel && U.normName(f.nomePainel) === n);
+    if (porCampo) return porCampo;
+    const exato = lista.find(f => U.normName(f.nome) === n);
+    if (exato) return exato;
+    const comProd = lista.filter(f => f.produtividade !== 'nenhuma' && nameScore(f.nome, nomePainel) >= 0.99);
+    if (comProd.length === 1) return comProd[0];
+    const todos = lista.filter(f => nameScore(f.nome, nomePainel) >= 0.99);
+    return todos.length === 1 ? todos[0] : null;
+  }
+
+  function aplicarPainel(data, comp, res, de, ate) {
+    const mes = data.produtividade[comp] = data.produtividade[comp] || {};
+    const rep = { atualizados: [], semCadastro: [], semProdutividade: [], repetidos: {} };
+    const ligar = (nome) => {
+      const f = funcDoPainel(data, nome);
+      if (!f) { rep.semCadastro.push(nome); return null; }
+      if (f.produtividade === 'nenhuma') { rep.semProdutividade.push(f.nome); return null; }
+      return f;
+    };
+    for (const m of (res.movimentadores.movimentadores || [])) {
+      const f = ligar(m.movimentador);
+      if (!f) continue;
+      const p = mes[f.id] = mes[f.id] || {};
+      if (f.produtividade === 'operador') p.casos = Number(m.movimentacoes) || 0;
+      rep.atualizados.push(f.nome);
+    }
+    const nomePorPainel = {};
+    for (const o of (res.operadores.operators || [])) {
+      const f = ligar(o.operator);
+      if (!f) continue;
+      nomePorPainel[U.normName(o.operator)] = f;
+      const p = mes[f.id] = mes[f.id] || {};
+      if (f.produtividade === 'preparador') {
+        p.preparo = Number(o.preparo) || 0; p.liberacao = Number(o.liberacao) || 0;
+        p.alteracao = Number(o.alteracao) || 0; p.scanner = Number(o.scanner) || 0;
+        p.air = Number(o.air) || 0; p.mio = Number(o.mio) || 0;
+      }
+      rep.atualizados.push(f.nome);
+    }
+    const nomesMetrica = { preparo: 'preparo', liberacao: 'liberação', alteracao: 'alteração', scanner: 'scanner', air: 'EA AIR', mio: 'EA MIO', liberacaoImpressao: 'liberação impressão' };
+    for (const d of (res.operadores.duplicates || [])) {
+      const f = nomePorPainel[U.normName(d.duplicateOperator)];
+      if (!f) continue;
+      (rep.repetidos[f.id] = rep.repetidos[f.id] || []).push(`Caso ${d.caseId} (${nomesMetrica[d.metric] || d.metric}), já lançado por ${d.firstOperator}`);
+    }
+    mes._painel = { quando: new Date().toISOString(), de, ate, repetidos: rep.repetidos };
+    rep.atualizados = Array.from(new Set(rep.atualizados));
+    rep.semCadastro = Array.from(new Set(rep.semCadastro));
+    rep.semProdutividade = Array.from(new Set(rep.semProdutividade));
+    return rep;
+  }
+
+  EA.importers = { funcDoPainel, aplicarPainel, findEmployee, ensureEmployee, nameScore, newEmployee, importPontoExcel, importAFD, importArquivoPonto, importPlanilhaAtual, ocorrenciaFromText };
 })(typeof window !== 'undefined' ? window : globalThis);

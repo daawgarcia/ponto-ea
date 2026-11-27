@@ -43,7 +43,7 @@
           { id: 'falta', nome: 'Falta', abona: false },
           { id: 'outro', nome: 'Outro', abona: false }
         ],
-        produtividade: { casosPorDia: 8, valorCaso: 15, valorEtapa: 1, valorAirMio: 2 },
+        produtividade: { casosPorDia: 8, valorCaso: 15, valorEtapa: 1, valorAirMio: 2, painelUrl: 'https://produtividade-jade.vercel.app', painelChave: '' },
         holerites: { pasta: '', organizar: 'funcionario', padrao: '{ANO}-{MES} - {NOME}.pdf' },
         pastaVigiada: { enabled: false, folder: '', minutes: 10 },
         relogio: { marca: '', modelo: '', ip: '', porta: 80 }
@@ -67,6 +67,7 @@
     const base = defaults();
     for (const k of Object.keys(base)) if (d[k] === undefined) d[k] = base[k];
     for (const k of Object.keys(base.config)) if (d.config[k] === undefined) d.config[k] = base.config[k];
+    for (const k of Object.keys(base.config.produtividade)) if (d.config.produtividade[k] === undefined) d.config.produtividade[k] = base.config.produtividade[k];
     return d;
   }
 

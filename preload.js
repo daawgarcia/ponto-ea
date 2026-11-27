@@ -12,5 +12,6 @@ contextBridge.exposeInMainWorld('desktop', {
   setWatch: (cfg) => ipcRenderer.invoke('watch:set', cfg),
   scanNow: () => ipcRenderer.invoke('watch:scanNow'),
   testarRelogio: (cfg) => ipcRenderer.invoke('relogio:testar', cfg),
+  buscarProdutividade: (args) => ipcRenderer.invoke('prod:buscar', args),
   onWatchFile: (fn) => ipcRenderer.on('watch:file', (_e, file) => fn(file))
 });

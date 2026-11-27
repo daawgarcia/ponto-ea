@@ -1,7 +1,7 @@
 {
   "name": "ponto-ea",
   "productName": "Ponto EA",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Controle de ponto, fechamento do mês e holerites da Esthetic Aligner",
   "main": "main.js",
   "author": "Esthetic Aligner",
